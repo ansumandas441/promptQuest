@@ -1,0 +1,68 @@
+import type { Achievement } from "@/types/achievements";
+
+export const ACHIEVEMENTS: Achievement[] = [
+  {
+    id: "first-steps",
+    title: "First Steps",
+    description: "Complete your very first exercise. Every master was once a beginner.",
+    icon: "🌱",
+    condition: { type: "first-exercise" },
+    xpBonus: 25,
+  },
+  {
+    id: "foundations-complete",
+    title: "Foundation Builder",
+    description: "Complete all missions in The Foundations realm. You have built a solid base.",
+    icon: "🏛️",
+    condition: { type: "realm-completed", realmId: "foundations" },
+    xpBonus: 150,
+  },
+  {
+    id: "core-techniques-complete",
+    title: "Technique Master",
+    description: "Complete all missions in the Core Techniques realm. Your prompt craft grows strong.",
+    icon: "⚔️",
+    condition: { type: "realm-completed", realmId: "core-techniques" },
+    xpBonus: 200,
+  },
+  {
+    id: "halfway-hero",
+    title: "Halfway Hero",
+    description: "Complete 4 missions. You are halfway through the known realms.",
+    icon: "🛡️",
+    condition: { type: "missions-completed", count: 4 },
+    xpBonus: 100,
+  },
+  {
+    id: "completionist",
+    title: "Completionist",
+    description: "Complete all 8 missions. You have conquered every challenge.",
+    icon: "👑",
+    condition: { type: "missions-completed", count: 8 },
+    xpBonus: 300,
+  },
+  {
+    id: "century-club",
+    title: "Century Club",
+    description: "Earn 100 total XP. Your journey is well underway.",
+    icon: "💯",
+    condition: { type: "total-xp", threshold: 100 },
+    xpBonus: 25,
+  },
+  {
+    id: "xp-hoarder",
+    title: "XP Hoarder",
+    description: "Earn 500 total XP. Your knowledge grows vast.",
+    icon: "💎",
+    condition: { type: "total-xp", threshold: 500 },
+    xpBonus: 75,
+  },
+  {
+    id: "grandmaster",
+    title: "Grandmaster",
+    description: "Earn 1000 total XP. You stand among the greatest prompt engineers.",
+    icon: "🏆",
+    condition: { type: "total-xp", threshold: 1000 },
+    xpBonus: 150,
+  },
+];
