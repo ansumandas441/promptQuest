@@ -4,14 +4,12 @@ import Link from "next/link";
 import { useGameStore } from "@/stores/game-store";
 import { REALMS } from "@/data/realms";
 import { MISSIONS } from "@/data/missions";
-import { computeLevel } from "@/lib/xp";
 import { cn } from "@/utils/cn";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 import { StarRating } from "@/components/ui/StarRating";
 
 export default function MapPage() {
   const progress = useGameStore((s) => s.progress);
-  const levelInfo = computeLevel(progress.totalXP);
 
   return (
     <div>
@@ -26,7 +24,6 @@ export default function MapPage() {
       {/* Realms */}
       <div className="space-y-6">
         {REALMS.map((realm) => {
-          const isUnlocked = progress.unlockedRealms.includes(realm.id) || levelInfo.level >= realm.requiredLevel;
           const missions = realm.missionIds
             .map((id) => MISSIONS[id])
             .filter(Boolean);
@@ -46,9 +43,7 @@ export default function MapPage() {
                 "rounded-2xl border p-6 transition-all",
                 isComplete
                   ? "border-yellow-500/30 bg-yellow-500/5"
-                  : isUnlocked
-                    ? "border-slate-700 bg-slate-800/30 hover:border-slate-600"
-                    : "border-slate-800 bg-slate-900/30 opacity-60"
+                  : "border-slate-700 bg-slate-800/30 hover:border-slate-600"
               )}
             >
               <div className="flex items-start justify-between">
@@ -72,16 +67,10 @@ export default function MapPage() {
                     </p>
                   </div>
                 </div>
-                {!isUnlocked && (
-                  <span className="rounded-full bg-slate-800 px-3 py-1 text-xs text-slate-500">
-                    🔒 Level {realm.requiredLevel}
-                  </span>
-                )}
               </div>
 
               {/* Mission list */}
-              {isUnlocked && (
-                <div className="mt-4 space-y-2">
+              <div className="mt-4 space-y-2">
                   <div className="mb-3 flex items-center gap-2">
                     <ProgressBar
                       value={completedMissions.length}
@@ -100,27 +89,17 @@ export default function MapPage() {
 
                   {missions.map((mission, idx) => {
                     const isCompleted = progress.completedMissions.includes(mission.id);
-                    const prevCompleted =
-                      idx === 0 ||
-                      progress.completedMissions.includes(missions[idx - 1].id);
-                    const isAccessible = prevCompleted;
                     const missionStars = getMissionStars(mission.id, progress);
 
                     return (
                       <Link
                         key={mission.id}
-                        href={
-                          isAccessible
-                            ? `/realm/${realm.id}/mission/${mission.id}`
-                            : "#"
-                        }
+                        href={`/realm/${realm.id}/mission/${mission.id}`}
                         className={cn(
                           "flex items-center gap-3 rounded-lg border p-3 transition-all",
                           isCompleted
                             ? "border-green-500/20 bg-green-500/5"
-                            : isAccessible
-                              ? "border-slate-700 bg-slate-800/50 hover:border-blue-500/50 hover:bg-slate-800"
-                              : "pointer-events-none border-slate-800 bg-slate-900/30 opacity-40"
+                            : "border-slate-700 bg-slate-800/50 hover:border-blue-500/50 hover:bg-slate-800"
                         )}
                       >
                         <div
@@ -128,9 +107,7 @@ export default function MapPage() {
                             "flex h-8 w-8 items-center justify-center rounded-full text-sm font-bold",
                             isCompleted
                               ? "bg-green-500/20 text-green-400"
-                              : isAccessible
-                                ? "bg-blue-500/20 text-blue-400"
-                                : "bg-slate-800 text-slate-600"
+                              : "bg-blue-500/20 text-blue-400"
                           )}
                         >
                           {isCompleted ? "✓" : idx + 1}
@@ -139,7 +116,7 @@ export default function MapPage() {
                           <p
                             className={cn(
                               "text-sm font-medium",
-                              isCompleted ? "text-green-300" : isAccessible ? "text-white" : "text-slate-500"
+                              isCompleted ? "text-green-300" : "text-white"
                             )}
                           >
                             {mission.title}
@@ -149,14 +126,10 @@ export default function MapPage() {
                           </p>
                         </div>
                         {isCompleted && <StarRating stars={missionStars} size="sm" />}
-                        {!isAccessible && (
-                          <span className="text-xs text-slate-600">🔒</span>
-                        )}
                       </Link>
                     );
                   })}
                 </div>
-              )}
             </div>
           );
         })}
